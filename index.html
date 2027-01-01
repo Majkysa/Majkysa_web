@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="Styly.css">
+	<title>Majkysa</title>
+
+<!-- Google Analytics (analytics.google.com) - měření návštěvnosti webu 
+	send_page_view: false - vypíná automatické hlášení zobrazení stránky. 
+	Web se totiž při přepínání sekcí nenačítá znovu, takže by to furt hlásilo, že je user na úvodní.
+	Proto je přidáno ještě v script.js funkce trackPageView(), která při přechodu mezi sekcemi pošle Googlu záznam (page_view) s názvem sekce. -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-92MNHHMSZZ"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('config', 'G-92MNHHMSZZ', { send_page_view: false });
+	</script>
+</head>
+<body>
+
+<!-- HORNÍ MENU, které se zobrazuje -->
+	<header id="topnav">
+		<div class="logo">Majkysa</div>
+		<nav class="main-menu">
+
+		<button class="main-menu__item active"data-section="uvod" data-has-sidebar="false"data-src="obsah/uvod.html">Úvod</button>
+	<!-- <button class="main-menu__item"data-section="kocky" data-has-sidebar="true"data-menu-src="obsah/kocky/menu.html">Kočky</button> -->
+		<button class="main-menu__item"data-section="teraristika" data-has-sidebar="true"data-menu-src="obsah/teraristika/menu.html">Teraristika</button>
+	<!-- <button class="main-menu__item"data-section="kontakt" data-has-sidebar="false"data-src="obsah/kontakt.html">Kontakt</button> -->
+		
+		</nav>
+	</header>
+
+	<div class="layout">
+
+<!-- LEVÉ MENU, které se zobrazuje po vybrání horního -->
+
+		<aside id="sidebar" class="sidebar" hidden></aside>
+			
+		<main id="content">
+			<section id="page-uvod" class="page active"></section>
+			<section id="page-teraristika" class="page"></section>
+			<section id="page-kocky" class="page"></section>
+			<section id="page-kontakt" class="page"></section>
+		</main>
+
+	</div>
+
+	<footer id="footer">
+		&copy; 2027 Majkysa
+	</footer>
+
+<!-- Prázdný rámeček pro Lightbox, do kterého se bude vkládat zvětšený obrázek. Vzhled je ve Stylech a chování v scriptu.js) -->
+	<div id="lightbox" class="lightbox">
+		<div id="lightbox-content" class="lightbox__content"></div>
+	</div>
+
+	<script src="script.js"></script>
+</body>
+</html>

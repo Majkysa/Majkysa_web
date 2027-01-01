@@ -1,0 +1,56 @@
+index.html - kostra stránky (menu a rozvržení)
+Styly.css - vzhled
+script.js - chování
+obsah/ - jedna podstránka
+
+Úvod - nemá sekundární menu, jednoduchá stránka, obsah je přímo v tom.
+Kontakt - nemá sekundární menu, jednoduchá stránka, obsah je přímo v tom.
+Teraristika - má sekundární (levé) menu, proto má svou vlastní složku (obsah/teraristika/, obsah/kocky/) s menu.html 
+Kočky - má sekundární (levé) menu, proto má svou vlastní složku (obsah/teraristika/, obsah/kocky/) s menu.html 
+
+Web se do prohlížeče načte jen jednou. 
+Když se klikne na položku v menu, script.js si přes JavaScript (fetch) stáhne obsah ze souboru v obsah/ a vloží ho do stránky. 
+Díky tomu je kus sekundárního menu ve svém vlastním malém souboru a v indexu není dlouhý kód.
+
+
+PŘIDÁNÍ FOTKY
+  1) Vytvořit ve složce webu (vedle index.html) novou složku "images".
+  2) Nahrát do ní  fotky
+     Ideálně menší rozměr do 1600 px na delší straně pro rychlejší načítání stránky.
+  3) V příslušném souboru v obsah/ nahradit <div class="ph-img" data-label="Foto 1" style="--c:#5a3d2b"></div>
+  obrázkem <img src="../images/uzovka1.jpg" alt="Užovka">
+
+Cesta "../" je potřeba v souborech uvnitř obsah/teraristika/ a obsah/kocky/, protože jsou o úroveň hlouběji
+u ostatních jako třeba obsah/uvod.html stačí "images/uzovka1.jpg" bez "../"
+
+
+JAK PŘIDAT NOVOU HLAVNÍ SEKCI
+1) V index.html přidat nové tlačítko do <nav class="main-menu"> s data-has-sidebar="true" a data-menu-src, podobně jako mají Teraristika.
+2) V index.html přidat odpovídající prázdnou <section id="page-nazev" class="page"></section>.
+3) Vytvořit složku obsah/nazev/ se souborem menu.html (tlačítka) a jednotlivými soubory pro každou podstránku — stejně jako u obsah/teraristika/
+
+Pro sekci bez sekundárního menu (jako např Úvod) stačí tlačítko s data-has-sidebar="false" a data-src="obsah/soubor.html"
+Pak odpovídající <section> v kostře a samotný obsah/soubor.html.
+
+
+JAK VLOŽIT VIDEO Z YOUTUBE
+1) U videa na YouTube kliknout na "Sdílet" > "Vložit" (Embed), 
+nebo si z adresy videa vzít ID (část za v=   např https://www.youtube.com/watch?v=xyz )
+2) Vložit na požadovanou stránku placeholder
+
+    <div class="video-placeholder">Náhled videa z YouTube</div>
+    <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/VIDEO_ID" ...>
+        </iframe>
+    </div>
+ 
+ 3) Nahrait VIDEO_ID připraveným ID videa.
+
+YouTube sám automaticky zobrazí náhledový obrázek videa než se video spustí.
+
+
+NAHRÁNÍ DO GITHUBU
+1) přes terminál (ideálně cmd, Powershell často hází errory) napsat git add .
+2) git commit -m "info, co jsem dělala"
+3) git push
+
