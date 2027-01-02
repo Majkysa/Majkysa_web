@@ -21,32 +21,26 @@
 </head>
 <body>
 
-<!-- HORNÍ MENU, které se zobrazuje -->
+<!-- HORNÍ MENU -->
 	<header id="topnav">
-		<div class="logo">Majkysa</div>
+		<div class="logo">Vítejte na Majkysa</div>
 		<nav class="main-menu">
-
-		<button class="main-menu__item active"data-section="uvod" data-has-sidebar="false"data-src="obsah/uvod.html">Úvod</button>
-	<!-- <button class="main-menu__item"data-section="kocky" data-has-sidebar="true"data-menu-src="obsah/kocky/menu.html">Kočky</button> -->
-		<button class="main-menu__item"data-section="teraristika" data-has-sidebar="true"data-menu-src="obsah/teraristika/menu.html">Teraristika</button>
-	<!-- <button class="main-menu__item"data-section="kontakt" data-has-sidebar="false"data-src="obsah/kontakt.html">Kontakt</button> -->
-		
+		<button class="main-menu__item active" data-section="uvod" data-has-sidebar="false" data-src="obsah/uvod.html">Úvod</button>
+		<button class="main-menu__item" data-section="kocky" data-has-sidebar="true" data-menu-src="obsah/kocky/1_menu.html">Kočky</button>
+		<button class="main-menu__item" data-section="teraristika" data-has-sidebar="true" data-menu-src="obsah/teraristika/1_menu.html">Teraristika</button>
+	<!-- <button class="main-menu__item" data-section="kontakt" data-has-sidebar="false" data-src="obsah/kontakt.html">Kontakt</button> -->
 		</nav>
 	</header>
 
+<!-- SEKUNDÁRNÍ MENU A OBSAH -->
 	<div class="layout">
-
-<!-- LEVÉ MENU, které se zobrazuje po vybrání horního -->
-
 		<aside id="sidebar" class="sidebar" hidden></aside>
-			
 		<main id="content">
 			<section id="page-uvod" class="page active"></section>
 			<section id="page-teraristika" class="page"></section>
 			<section id="page-kocky" class="page"></section>
 			<section id="page-kontakt" class="page"></section>
 		</main>
-
 	</div>
 
 	<footer id="footer">

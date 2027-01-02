@@ -1,7 +1,5 @@
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
-// NAČÍTÁNÍ OBSAHU ZE SAMOSTATNÝCH SOUBORŮ (obsah/*.html)
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
 
+// NAČÍTÁNÍ OBSAHU ZE SAMOSTATNÝCH SOUBORŮ (obsah/*.html)
 const contentCache = new Map();
 
 async function fetchHTML(path) {
@@ -19,16 +17,11 @@ async function loadInto(container, path) {
 		container.innerHTML = await fetchHTML(path);
 	} catch (err) {
 		container.innerHTML =
-			'<p class="hint">Obsah souboru "' + path + '" se nepodařilo načíst. ' +
-			"Pokud si stránku prohlížíš dvojklikem přímo ze složky, prohlížeč to kvůli " +
-			"bezpečnosti blokuje — spusť ji přes lokální server (např. rozšíření Live Server " +
-			"ve VS Code). Po nahrání na Wedos bude fungovat normálně. Podrobnosti v NAVOD.txt.</p>";
+			'<p class="hint">Obsah souboru "' + path + '" se nepodařilo načíst. ' +' </p>';
 	}
 }
 
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
 // SLEDOVÁNÍ PŘECHODŮ MEZI SEKCEMI (pro Google Analytics)
-// = = = = = = = = = = = = = = = = = = = = = = = = =
 function trackPageView(path, title) {
 	if (typeof gtag !== "function") return;
 	gtag("event", "page_view", {
@@ -37,88 +30,72 @@ function trackPageView(path, title) {
 	});
 }
 
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
 // HORNÍ MENU
-// = = = = = = = = = = = = = = = = = = = = = = = = =
 const mainButtons = document.querySelectorAll(".main-menu__item");
 const pages = document.querySelectorAll(".page");
 const sidebar = document.getElementById("sidebar");
 
-async function activateSection(section) {
-	const btn = document.querySelector('.main-menu__item[data-section="' + section + '"]');
-	if (!btn) return;
-
-	mainButtons.forEach((b) => b.classList.remove("active"));
-	btn.classList.add("active");
-
-	pages.forEach((page) => page.classList.toggle("active", page.id === "page-" + section));
-
-	const pageEl = document.getElementById("page-" + section);
-	const hasSidebar = btn.dataset.hasSidebar === "true";
-
-	if (hasSidebar) {
-		sidebar.hidden = false;
-
-		if (sidebar.dataset.section !== section) {
-			sidebar.dataset.section = section;
-			await loadInto(sidebar, btn.dataset.menuSrc);
-
-			const firstItem = sidebar.querySelector(".sidebar__item[data-src]");
-			if (firstItem) {
-				firstItem.classList.add("active");
-				await loadInto(pageEl, firstItem.dataset.src);
-				trackPageView(firstItem.dataset.src, btn.textContent.trim() + " – " + firstItem.textContent.trim());
-			}
-		} else {
-			const activeItem = sidebar.querySelector(".sidebar__item.active[data-src]");
-			if (activeItem) {
-				trackPageView(activeItem.dataset.src, btn.textContent.trim() + " – " + activeItem.textContent.trim());
-			}
-		}
-	} else {
-		sidebar.hidden = true;
-		if (pageEl.dataset.loaded !== "true") {
-			await loadInto(pageEl, btn.dataset.src);
-			pageEl.dataset.loaded = "true";
-		}
-		trackPageView(btn.dataset.src, btn.textContent.trim());
-	}
+// Z cesty "obsah/teraristika/agama_vousata.html" udělá "agama_vousata"
+function pageName(path) {
+	return path.split("/").pop().replace(".html", "");
 }
 
+// ZOBRAZÍ TO, CO JE V ADRESE ZA ZNAKEM #
+async function showPageFromURL() {
+	const [section, page] = location.hash.slice(1).split("/");
+
+// KDYŽ V ADRESE NIC NENÍ (NEBO NESMYSL), UKÁŽE SE PRVNÍ SEKCE = ÚVOD
+	const btn = document.querySelector('.main-menu__item[data-section="' + section + '"]') || mainButtons[0];
+	const name = btn.dataset.section;
+
+	mainButtons.forEach((b) => b.classList.toggle("active", b === btn));
+	pages.forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
+
+	const pageEl = document.getElementById("page-" + name);
+	const hasSidebar = btn.dataset.hasSidebar === "true";
+	sidebar.hidden = !hasSidebar;
+
+	let path = btn.dataset.src;
+	let title = btn.textContent.trim();
+
+	if (hasSidebar) {
+		if (sidebar.dataset.section !== name) {
+			await loadInto(sidebar, btn.dataset.menuSrc);
+			sidebar.dataset.section = name;
+		}
+		const items = [...sidebar.querySelectorAll(".sidebar__item[data-src]")];
+		const item = items.find((i) => pageName(i.dataset.src) === page) || items[0];
+		if (!item) return;
+		items.forEach((i) => i.classList.toggle("active", i === item));
+		path = item.dataset.src;
+		title += " – " + item.textContent.trim();
+	}
+
+	await loadInto(pageEl, path);
+	trackPageView(path, title);
+	window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// KLIKNUTÍ JEN MĚNÍ ADRESU
 mainButtons.forEach((btn) => {
 	btn.addEventListener("click", () => {
-		activateSection(btn.dataset.section);
-		window.scrollTo({ top: 0, behavior: "smooth" });
+		location.hash = btn.dataset.section;
 	});
 });
 
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
-// Načtení výchozí sekce hned po otevření stránky
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
-activateSection(document.querySelector(".main-menu__item.active").dataset.section);
-
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
-// LEVÉ MENU 
-// = = = = = = = = = = = = = = = = = = = = = = = = = 
-sidebar.addEventListener("click", async (event) => {
+sidebar.addEventListener("click", (event) => {
 	const item = event.target.closest(".sidebar__item[data-src]");
 	if (!item) return;
-
-	sidebar.querySelectorAll(".sidebar__item").forEach((i) => i.classList.remove("active"));
-	item.classList.add("active");
-
-	const activeBtn = document.querySelector(".main-menu__item.active");
-	const section = activeBtn.dataset.section;
-	const pageEl = document.getElementById("page-" + section);
-	await loadInto(pageEl, item.dataset.src);
-	trackPageView(item.dataset.src, activeBtn.textContent.trim() + " – " + item.textContent.trim());
-
-	window.scrollTo({ top: 0, behavior: "smooth" });
+	location.hash = sidebar.dataset.section + "/" + pageName(item.dataset.src);
 });
 
-// ==========================================================
-// LIGHTBOX — kliknutím na obrázek v galerii se zvětší
-// ==========================================================
+// PŘI ZMĚNĚ ADRESY
+window.addEventListener("hashchange", showPageFromURL); 
+// HNED PO OTEVŘENÍ STRÁNKY
+showPageFromURL(); 
+
+
+// LIGHTBOX — kliknutím na obrázek se zvětší
 const lightbox = document.getElementById("lightbox");
 const lightboxContent = document.getElementById("lightbox-content");
 
